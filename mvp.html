@@ -24,8 +24,28 @@
 [data-dv-row]:has([aria-label="Done"])>span:first-child{opacity:.8}
 .dv-prog{flex:1;height:6px;border-radius:3px;background:#D4CFD3;overflow:hidden;margin-right:4px}
 .dv-prog i{display:block;height:100%;background:#4E7A58;border-radius:3px;transition:width .3s}
-</style></head><body>
-<title>MVP · Dayveil Prototype</title>
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dayveil">
+<meta name="application-name" content="Dayveil">
+<meta name="theme-color" content="#1B181C">
+<link rel="manifest" href="mvp.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style id="dv-app">
+html.qb-app, html.qb-app body { background: #1B181C; overscroll-behavior: none }
+html.qb-app body { position: fixed; inset: 0 }
+html.qb-app .phone { border-radius: 0; box-shadow: none }
+@media (min-width: 561px) { html.qb-app .phone { border-radius: calc(28px * var(--k, 1)) } }
+/* the real device shows its own status bar: hide the painted 9:41 bar */
+html.qb-app .screen div[data-dv-status] { visibility: hidden }
+html.qb-app .phone { -webkit-tap-highlight-color: transparent }
+html.qb-app #scale [tabindex="-1"]:focus { outline: none !important; box-shadow: none !important }
+</style>
+</head><body>
+<title>Dayveil</title>
 <meta name="claude:search" content="Clickable phone prototype of Dayveil, a fantasy quest and habit tracker. Walk through onboarding, a painted journey map, dailies, habits with creatures and beasts, and the hero profile. Screens are hand-painted backgrounds with a calm interface on top, like a mobile app mockup.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,400;1,7..72,500&amp;family=Golos+Text:wght@400;500;600;700;800&amp;display=swap">
@@ -387,7 +407,7 @@ document.getElementById('restart').onclick = () => { stack = []; show('Intro'); 
 const hb = document.getElementById('hints');
 hb.onclick = () => { const on = hb.getAttribute('aria-pressed') !== 'true'; hb.setAttribute('aria-pressed', on); document.getElementById('phone').classList.toggle('hints', on); };
 
-const APP = document.documentElement.clientWidth <= 560 && !/[?&]gallery/.test(location.search);
+const APP = !/[?&]gallery/.test(location.search);
 document.documentElement.classList.toggle('qb-app', APP);
 function fit() {
   if (APP) { const vv = window.visualViewport; const w = vv ? vv.width : innerWidth, hh = vv ? vv.height : innerHeight;
@@ -662,4 +682,31 @@ if (cur() === 'Intro') { clearTimeout(window.__qbIntro); if (!matchMedia('(prefe
 })();
 </script>
 
+
+<script id="dv-app-js">
+(function () {
+  if (!document.documentElement.classList.contains('qb-app')) return;
+  // mark painted status bars
+  document.querySelectorAll('.screen > div > div').forEach(function (d) {
+    if (d.style.top === '0px' && d.style.height === '44px' && /9:41/.test(d.textContent)) d.dataset.dvStatus = '';
+  });
+  var phone = document.getElementById('phone'), sc = document.getElementById('scale');
+  function appFit() {
+    var vv = window.visualViewport, w = vv ? vv.width : innerWidth, h = vv ? vv.height : innerHeight, k, H;
+    H = 844; k = w > 560 ? Math.min(h / 844, 1.25) : Math.min(w / 390, h / 844);
+    document.documentElement.style.setProperty('--k', k.toFixed(4));
+    phone.style.height = (H * k) + 'px'; phone.style.width = (390 * k) + 'px';
+    sc.style.height = H + 'px';
+  }
+  addEventListener('resize', appFit); if (window.visualViewport) visualViewport.addEventListener('resize', appFit); appFit();
+  // screens that only the gallery list opened get an entry inside the app
+  var C = document.querySelector('.screen[data-name="Chronicles"]');
+  if (C && document.querySelector('.screen[data-name="Week_Chronicle"]')) {
+    var j = [].find.call(C.querySelectorAll('span, div'), function (e) { return e.textContent.trim() === 'Journal'; });
+    var card = j && j.parentElement; while (card && card.parentElement !== C && !(card.style.borderRadius)) card = card.parentElement;
+    if (card) bind(card, 'Week_Chronicle');
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
 </body></html>
