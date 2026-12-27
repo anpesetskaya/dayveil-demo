@@ -38,8 +38,11 @@
 <style id="dv-app">
 html.qb-app, html.qb-app body { background: #1B181C; overscroll-behavior: none }
 html.qb-app body { position: fixed; inset: 0 }
-html.qb-app .phone { border-radius: 0; box-shadow: none }
-@media (min-width: 561px) { html.qb-app .phone { border-radius: calc(28px * var(--k, 1)) } }
+html.qb-app .phone { border-radius: 0; box-shadow: none; background: transparent }
+html.qb-app .wrap { position: relative; z-index: 1 }
+html.qb-app .dv-backdrop { position: fixed; inset: -40px; z-index: 0; background-color: #1B181C; filter: blur(28px) brightness(.72) saturate(1.1); transform: scale(1.05) }
+html:not(.qb-app) .dv-backdrop { display: none }
+@media (min-width: 601px) { html.qb-app .phone { box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 30px 80px rgba(0,0,0,.45) } }
 /* the real device shows its own status bar: hide the painted 9:41 bar */
 html.qb-app .screen div[data-dv-status] { visibility: hidden }
 html.qb-app .phone { -webkit-tap-highlight-color: transparent }
@@ -692,13 +695,60 @@ if (cur() === 'Intro') { clearTimeout(window.__qbIntro); if (!matchMedia('(prefe
     if (d.style.top === '0px' && d.style.height === '44px' && /9:41/.test(d.textContent)) d.dataset.dvStatus = '';
   });
   var phone = document.getElementById('phone'), sc = document.getElementById('scale');
-  function appFit() {
-    var vv = window.visualViewport, w = vv ? vv.width : innerWidth, h = vv ? vv.height : innerHeight, k, H;
-    H = 844; k = w > 560 ? Math.min(h / 844, 1.25) : Math.min(w / 390, h / 844);
-    document.documentElement.style.setProperty('--k', k.toFixed(4));
-    phone.style.height = (H * k) + 'px'; phone.style.width = (390 * k) + 'px';
-    sc.style.height = H + 'px';
+  // responsive: the screen fills the window; content keeps its anchors (top, bottom, centre, right)
+  var backdrop = document.createElement('div'); backdrop.className = 'dv-backdrop'; document.body.insertBefore(backdrop, document.body.firstChild);
+  function adapt(sec) {
+    if (!sec || sec.dataset.dvAd) return; var root = sec.firstElementChild; if (!root) return;
+    sec.dataset.dvAd = '1'; var wasHidden = sec.hidden; sec.hidden = false;
+    var isHome = sec.dataset.name === 'Home';
+    root.style.width = '390px'; root.style.height = '844px';
+    [].forEach.call(root.children, function (el) {
+      var st = el.style, pos = getComputedStyle(el).position;
+      if (pos !== 'absolute' && el.getAttribute('aria-hidden') !== 'true' && el.offsetWidth >= 340) { var c0 = getComputedStyle(el); st.paddingLeft = 'calc(' + c0.paddingLeft + ' + var(--dvP, 0px))'; st.paddingRight = 'calc(' + c0.paddingRight + ' + var(--dvP, 0px))'; st.boxSizing = 'border-box'; return; }
+      if (pos !== 'absolute' || st.inset) return;
+      var set = function (v) { return v !== '' && v !== 'auto'; };
+      var L = set(st.left), R = set(st.right), T = set(st.top), B = set(st.bottom);
+      var l = el.offsetLeft, t = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+      if (T && !B && t >= 560 && h < 284) { st.bottom = (844 - t - h) + 'px'; st.top = 'auto'; }
+      if (l <= 0 && w >= 389 && !el.querySelector('[data-placed]')) {               // full-width art stays; full-width bars keep their content in the column
+        if (el.getAttribute('aria-hidden') !== 'true') { var cs = getComputedStyle(el); st.paddingLeft = 'calc(' + cs.paddingLeft + ' + var(--dvP, 0px))'; st.paddingRight = 'calc(' + cs.paddingRight + ' + var(--dvP, 0px))'; st.boxSizing = 'border-box';
+          [].forEach.call(el.querySelectorAll('*'), function (c) { var cst = c.style; if (getComputedStyle(c).position !== 'absolute' || cst.inset || c.closest('[data-placed]') !== null && c.closest('[data-placed]') !== c) return;
+            var cl = cst.left !== '' && cst.left !== 'auto', cr = cst.right !== '' && cst.right !== 'auto';
+            if (cl && cr && cst.left === '0px' && cst.right === '0px') return;
+            if (cl) cst.left = 'calc(' + cst.left + ' + var(--dvP, 0px))'; if (cr) cst.right = 'calc(' + cst.right + ' + var(--dvP, 0px))'; }); }
+        return;
+      }
+      if (l <= 0 && w >= 389) { st.left = 'var(--dvP, 0px)'; st.right = 'auto'; st.width = '390px'; return; }  // the map layer keeps its width
+      var P = ' + var(--dvP, 0px))';
+      if (L && R) { st.left = 'calc(' + st.left + P; st.right = 'calc(' + st.right + P; }
+      else if (L) {
+        if (!isHome && Math.abs(l + w / 2 - 195) < 8) st.left = 'calc(50% - ' + (w / 2) + 'px)';
+        else if (l > 195) { st.right = 'calc(' + (390 - l - w) + 'px' + P; st.left = 'auto'; }
+        else st.left = 'calc(' + st.left + P;
+      } else if (R) st.right = 'calc(' + st.right + P;
+    });
+    if (isHome) { var art = root.querySelector('.qb-art'); if (art) { art.style.backgroundSize = 'auto 100%'; } }
+    root.style.width = '100%'; root.style.height = '100%'; root.style.background = 'transparent';
+    sec.hidden = wasHidden;
   }
+  function art(sec) { var a = sec && sec.querySelector('.qb-art'); return a ? [].filter.call(a.classList, function (c) { return c !== 'qb-art' && /^qb-/.test(c); })[0] : null; }
+  var curScreen = null;
+  function appFit() {
+    var vv = window.visualViewport, w = vv ? vv.width : innerWidth, h = vv ? vv.height : innerHeight;
+    var k = Math.min(w / 390, h / 844, 1.4), W = w / k, H = h / k;
+    var home = curScreen && curScreen.dataset.name === 'Home';
+    var P = home ? (W - 390) / 2 : Math.max(0, (W - 560) / 2);
+    document.documentElement.style.setProperty('--k', k.toFixed(4));
+    phone.style.width = w + 'px'; phone.style.height = h + 'px';
+    sc.style.width = W + 'px'; sc.style.height = H + 'px'; sc.style.setProperty('--dvP', P + 'px');
+  }
+  var show2 = window.show;
+  window.show = show = function (name, push) {
+    var sec = document.querySelector('section.screen[data-name="' + name + '"]'); adapt(sec); curScreen = sec;
+    show2(name, push);
+    var a = art(sec); backdrop.className = 'dv-backdrop qb-art' + (a ? ' ' + a : ''); appFit();
+  };
+  [].forEach.call(document.querySelectorAll('section.screen:not([hidden])'), function (sec) { adapt(sec); curScreen = sec; var a = art(sec); backdrop.className = 'dv-backdrop qb-art' + (a ? ' ' + a : ''); });
   addEventListener('resize', appFit); if (window.visualViewport) visualViewport.addEventListener('resize', appFit); appFit();
   // screens that only the gallery list opened get an entry inside the app
   var C = document.querySelector('.screen[data-name="Chronicles"]');
@@ -863,7 +913,6 @@ if (cur() === 'Intro') { clearTimeout(window.__qbIntro); if (!matchMedia('(prefe
   var rowTpl = dRows.find(function (r) { return r.querySelector('[aria-label="Open"]'); }).cloneNode(true);
   var doneTick = dRows.find(function (r) { return r.querySelector('[aria-label="Done"]'); }).querySelector('[aria-label="Done"]');
   var TICK = { on: doneTick.getAttribute('style'), onHtml: doneTick.innerHTML, off: rowTpl.querySelector('[aria-label="Open"]').getAttribute('style') };
-  dRows.forEach(function (r) { r.remove(); });
   var emptyRow = document.createElement('div');
   emptyRow.setAttribute('style', 'padding: 16px 0 4px; font: 500 16px/22px "Golos Text", sans-serif; color: #4D494B; border-top: 1px solid #BEB7BC');
   emptyRow.textContent = 'No dailies yet. Tap + to add your first one.';
@@ -957,7 +1006,7 @@ if (cur() === 'Intro') { clearTimeout(window.__qbIntro); if (!matchMedia('(prefe
     setText(startsText(D, /^\w{3}, \w+ \d+$/, '[data-ts="label"]') || D.querySelector('[data-ts="label"]'), fmt(now, { weekday: 'short', month: 'long', day: 'numeric' }));
     var badge = startsText(D, /day streak$|^Start a streak$/, '[data-ts="label"]'); var st = streak();
     setText(badge, st ? st + '-day streak' : 'Start a streak');
-    $$(dList, '[data-dv-row], [data-dv-empty]').forEach(function (r) { r.remove(); });
+    $$(dList, '[data-dv-row], [data-dv-empty]').forEach(function (r) { r.remove(); });  // the design's sample rows go on first render
     var list = S.dailies.filter(dueToday), done = 0;
     list.forEach(function (d) {
       var r = rowTpl.cloneNode(true), isDone = d.done.indexOf(today()) >= 0; if (isDone) done++;
