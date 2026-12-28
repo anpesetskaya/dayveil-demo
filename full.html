@@ -69,7 +69,7 @@ html.qb-app #scale .dv-fade {
 }
 
 /* choice cards: the "selected" check sits on the icon's corner and takes no room from the text */
-#scale [data-choice] > [data-option] > [data-badge] { right: auto !important; left: 64px !important; top: 4px !important; box-shadow: 0 0 0 2px #F3F1F2 }
+#scale [data-choice] > [data-option] > [data-badge] { right: auto !important; left: 4px !important; top: 4px !important; box-shadow: 0 0 0 2px #F3F1F2 }
 #scale [data-choice="journey"] [data-option] span[style*="padding-right: 24px"],
 #scale [data-choice="habit"] [data-option] span[style*="padding-right: 24px"],
 #scale [data-choice="hero"] [data-option] span[style*="padding-right: 24px"] { padding-right: 0 !important }
@@ -108,6 +108,39 @@ html.qb-app #scale .dv-fade {
 html.qb-app #scale section[data-name^="Home"] .dv-fade {
   -webkit-mask-image: linear-gradient(90deg, transparent var(--dvF, 0px), #000 calc(var(--dvF, 0px) + 1px), #000 calc(100% - var(--dvF, 0px) - 1px), transparent calc(100% - var(--dvF, 0px)));
           mask-image: linear-gradient(90deg, transparent var(--dvF, 0px), #000 calc(var(--dvF, 0px) + 1px), #000 calc(100% - var(--dvF, 0px) - 1px), transparent calc(100% - var(--dvF, 0px)));
+}
+
+/* ---- choice card variants (journey, habit) ---- */
+#scale .dv-card { container-type: inline-size }
+#scale .dv-meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 2px; font: 700 16px/22px 'Golos Text', sans-serif }
+#scale .dv-fact { display: inline-flex; align-items: center; gap: 4px; color: #4D494B }
+#scale .dv-fact svg { display: none; width: 16px; height: 16px; flex: none; color: #857D82 }
+#scale .dv-meta { column-gap: 0 }
+#scale .dv-fact::before { content: '·'; margin: 0 2px 0 6px; color: #4D494B }
+@container (min-width: 400px) {
+  #scale .dv-meta { column-gap: 12px }
+  #scale .dv-fact svg { display: block }
+  #scale .dv-fact::before { content: none }
+}
+#scale .dv-trow { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+#scale .dv-pill { display: none; flex: none; padding: 1px 10px; border: 1.5px solid; border-radius: 999px; font: 700 16px/22px 'Golos Text', sans-serif; background: rgba(255,255,255,.55) }
+#scale .dv-side { display: none }
+
+/* A: facts grouped on one line under the title */
+/* (default .dv-meta look) */
+
+/* B: a right column with the numbers, centred on the card, on wide cards */
+@container (min-width: 400px) {
+  html.dv-cardB #scale .dv-side { display: grid; align-content: center; justify-items: end; gap: 2px; flex: none; align-self: stretch; padding-left: 16px; margin-left: 4px; border-left: 1px solid #D9D3D8; min-width: 92px; text-align: right }
+  html.dv-cardB #scale .dv-side b { font: 700 20px/26px 'Golos Text', sans-serif; color: #221E20 }
+  html.dv-cardB #scale .dv-side i { font: 700 16px/22px 'Golos Text', sans-serif; font-style: normal; color: #4D494B }
+  html.dv-cardB #scale .dv-card .dv-fact { display: none }
+}
+
+/* C: path as a pill in the title row; the facts on their own line */
+@container (min-width: 400px) {
+  html.dv-cardC #scale .dv-pill { display: inline-block }
+  html.dv-cardC #scale .dv-card .dv-path { display: none }
 }
 </style>
 </head><body>
@@ -722,22 +755,53 @@ if (cur() === 'Intro') { clearTimeout(window.__qbIntro); if (!matchMedia('(prefe
   // Dayveil site polish: runs once, before the screens are adapted to the window
 (function () {
   var SC = document.getElementById('scale'); if (!SC) return;
+  var DEFAULT_CARD = 'C';
   function scr(n) { return document.querySelector('section.screen[data-name="' + n + '"]'); }
   function byText(root, t, sel) { return root && [].find.call(root.querySelectorAll(sel || 'span, div, p'), function (e) { return !e.children.length && e.textContent.trim() === t; }); }
   var CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   var REPEAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>';
 
-  // 1. choice cards: the last part of the meta line (duration or frequency) becomes a chip at the right on wide cards
-  [].forEach.call(SC.querySelectorAll('[data-choice="journey"] > [data-option], [data-choice="habit"] > [data-option]'), function (o) {
-    var l = o.querySelector('[data-ts="label"]'); if (!l || l.dataset.dvSplit) return;
-    var parts = l.textContent.split(' · '); if (parts.length < 2) return;
-    var last = parts.pop(); if (!/week|day|month|daily/i.test(last)) return;
-    l.dataset.dvSplit = '1'; l.textContent = parts.join(' · ');
-    var inl = document.createElement('span'); inl.className = 'dv-inl'; inl.textContent = ' · ' + last; l.appendChild(inl);
-    var row = document.createElement('span'); row.className = 'dv-mrow'; l.replaceWith(row); row.appendChild(l);
-    var chip = document.createElement('span'); chip.className = 'dv-chip'; chip.innerHTML = (/week|month/.test(last) && /quest/.test(parts.join()) ? CLOCK : REPEAT) + '<span></span>'; chip.lastChild.textContent = last;
-    row.appendChild(chip); if (row.parentElement) row.parentElement.classList.add('dv-cq');
-  });
+  // 1. choice cards (journey, habit). Layout variant: ?card=A|B|C for previews; default below
+  var CARD = (location.search.match(/[?&]card=([ABC])/) || [])[1] || DEFAULT_CARD;
+  var FLAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>';
+  if (CARD === 'chip') {
+    [].forEach.call(SC.querySelectorAll('[data-choice="journey"] > [data-option], [data-choice="habit"] > [data-option]'), function (o) {
+      var l = o.querySelector('[data-ts="label"]'); if (!l || l.dataset.dvSplit) return;
+      var parts = l.textContent.split(' · '); if (parts.length < 2) return;
+      var last = parts.pop(); if (!/week|day|month|daily/i.test(last)) return;
+      l.dataset.dvSplit = '1'; l.textContent = parts.join(' · ');
+      var inl = document.createElement('span'); inl.className = 'dv-inl'; inl.textContent = ' · ' + last; l.appendChild(inl);
+      var row = document.createElement('span'); row.className = 'dv-mrow'; l.replaceWith(row); row.appendChild(l);
+      var chip = document.createElement('span'); chip.className = 'dv-chip'; chip.innerHTML = (/week|month/.test(last) && /quest/.test(parts.join()) ? CLOCK : REPEAT) + '<span></span>'; chip.lastChild.textContent = last;
+      row.appendChild(chip); if (row.parentElement) row.parentElement.classList.add('dv-cq');
+    });
+
+  } else {
+    document.documentElement.classList.add('dv-card' + CARD);
+    [].forEach.call(SC.querySelectorAll('[data-choice="journey"] > [data-option], [data-choice="habit"] > [data-option]'), function (o) {
+      var l = o.querySelector('[data-ts="label"]'); if (!l || l.dataset.dvSplit) return;
+      var parts = l.textContent.split(' · '); if (parts.length < 2) return;
+      l.dataset.dvSplit = '1';
+      var path = parts[0], count = parts.length > 2 ? parts[1] : '', dur = parts[parts.length - 1];
+      var col = l.style.color, title = o.querySelector('[data-ts="title"]'), text = l.parentElement, row = text.parentElement;
+      var fact = function (svg, t, cls) { var f = document.createElement('span'); f.className = 'dv-fact ' + cls; f.innerHTML = svg + '<span></span>'; f.lastChild.textContent = t; return f; };
+      // meta line: path, then the facts
+      var meta = document.createElement('span'); meta.className = 'dv-meta';
+      var pth = document.createElement('span'); pth.className = 'dv-path'; pth.textContent = path; pth.style.color = col; meta.appendChild(pth);
+      if (count) meta.appendChild(fact(FLAG, count, 'dv-count'));
+      meta.appendChild(fact(count ? CLOCK : REPEAT, dur, 'dv-dur'));
+      l.replaceWith(meta);
+      // title row with a path pill (variant C)
+      var trow = document.createElement('span'); trow.className = 'dv-trow'; title.replaceWith(trow); trow.appendChild(title);
+      var pill = document.createElement('span'); pill.className = 'dv-pill'; pill.textContent = path; pill.style.color = col; pill.style.borderColor = col; trow.appendChild(pill);
+      // side column (variant B)
+      var side = document.createElement('span'); side.className = 'dv-side';
+      side.innerHTML = '<b></b><i></i>'; side.firstChild.textContent = count || dur; side.lastChild.textContent = count ? dur : 'Strength · daily path'.replace('Strength', path).replace(' · daily path', '');
+      if (!count) { side.firstChild.textContent = dur; side.lastChild.textContent = ''; }
+      row.appendChild(side);
+      o.classList.add('dv-card');
+    });
+  }
 
   // 2. "Today" summary: the bar matches the count, the mood chips share the row
   var CS = scr('Chapter_Summary');
