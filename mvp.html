@@ -50,6 +50,66 @@ html.qb-app #scale [tabindex="-1"]:focus { outline: none !important; box-shadow:
 /* selected cards: draw the 2px ring without changing the inner width, so text never re-wraps on select */
 #scale [data-option][aria-checked="true"] { border-width: 1px !important; outline: 1px solid #8E1A2A; outline-offset: -2px }
 </style>
+<style id="dv-polish">
+/* Dayveil site polish: layout fixes found in the critic / anti-critic review */
+
+/* top fades: only over the content column on wide screens, so they don't smear the art at the sides */
+html.qb-app #scale .dv-fade {
+  -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--dvP, 0px) - 200px), #000 calc(var(--dvP, 0px) + 16px), #000 calc(100% - var(--dvP, 0px) - 16px), transparent calc(100% - var(--dvP, 0px) + 200px));
+          mask-image: linear-gradient(90deg, transparent calc(var(--dvP, 0px) - 200px), #000 calc(var(--dvP, 0px) + 16px), #000 calc(100% - var(--dvP, 0px) - 16px), transparent calc(100% - var(--dvP, 0px) + 200px));
+}
+
+/* centred header titles: the 200px title box centres its text too */
+#scale span[style*="justify-content: center"] > span[style="width: 200px"] { text-align: center }
+
+/* section labels over art: no grey pill that sticks out of the column */
+#scale span[style*="margin-left: -10px"][style*="rgba(228, 223, 230, 0.94)"] {
+  background: none !important; margin-left: 0 !important; padding-left: 0 !important; padding-right: 0 !important;
+  text-shadow: 0 0 6px rgba(243, 241, 242, .95), 0 0 2px rgba(243, 241, 242, .95);
+}
+
+/* choice cards: the "selected" check sits on the icon's corner and takes no room from the text */
+#scale [data-choice] > [data-option] > [data-badge] { right: auto !important; left: 64px !important; top: 4px !important; box-shadow: 0 0 0 2px #F3F1F2 }
+#scale [data-choice="journey"] [data-option] span[style*="padding-right: 24px"],
+#scale [data-choice="habit"] [data-option] span[style*="padding-right: 24px"],
+#scale [data-choice="hero"] [data-option] span[style*="padding-right: 24px"] { padding-right: 0 !important }
+
+/* duration / frequency: inline on narrow cards, a chip at the right edge on wide ones */
+#scale .dv-cq { container-type: inline-size }
+#scale .dv-mrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0 }
+#scale .dv-chip { display: none; align-items: center; gap: 6px; flex: none; padding: 3px 10px; border-radius: 999px; background: #E7E2E8; color: #4D494B; font: 700 16px/22px 'Golos Text', sans-serif }
+#scale .dv-chip svg { width: 16px; height: 16px; flex: none }
+@container (min-width: 320px) {
+  #scale .dv-chip { display: inline-flex }
+  #scale .dv-inl { display: none }
+}
+
+/* onboarding description may use the wider column on big screens */
+#scale section[data-name="Main"] p[style*="max-width: 330px"] { max-width: 460px !important }
+
+/* text fields: one boxed look; the red ring only while typing */
+#scale [data-dv-box] { border: 1px solid #BEB7BC !important; box-shadow: none !important; padding-left: 13px !important; padding-right: 13px !important; background: #F3F1F2 !important; border-radius: 12px !important; min-height: 48px; display: flex; align-items: center; box-sizing: border-box }
+#scale [data-dv-box]:focus-within { border: 2px solid #8E1A2A !important; padding-left: 12px !important; padding-right: 12px !important; box-shadow: 0 0 0 4px rgba(142, 26, 42, .12) !important }
+
+/* "How was the road?" chips share the row */
+#scale .dv-even { display: flex !important; gap: 8px }
+#scale .dv-even > * { flex: 1 1 auto; justify-content: center; text-align: center; min-width: 0 }
+
+/* small helper chip (Paywall saving) */
+#scale .dv-save { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #3E6A4A; color: #FFFFFF; font: 700 16px/22px 'Golos Text', sans-serif; vertical-align: 1px }
+
+/* MVP: chosen days are filled, so on/off is obvious */
+#scale section[data-name="Daily_New"] [data-dv-day][aria-checked="true"] { background: #8E1A2A !important; border-color: #8E1A2A !important; color: #FFFFFF !important }
+#scale section[data-name="Daily_New"] [data-dv-day][aria-checked="true"] * { color: #FFFFFF !important }
+
+/* empty Habits list */
+#scale .dv-empty { background: #F3F1F2; border: 1px solid #BEB7BC; border-radius: 20px; padding: 16px; box-sizing: border-box; box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 6px 16px rgba(34,30,32,.13); display: flex; gap: 12px; align-items: center; font: 500 16px/22px 'Golos Text', sans-serif; color: #4D494B }
+#scale .dv-empty b { display: block; font: 700 18px/26px 'Golos Text', sans-serif; color: #221E20 }
+html.qb-app #scale section[data-name^="Home"] .dv-fade {
+  -webkit-mask-image: linear-gradient(90deg, transparent var(--dvF, 0px), #000 calc(var(--dvF, 0px) + 1px), #000 calc(100% - var(--dvF, 0px) - 1px), transparent calc(100% - var(--dvF, 0px)));
+          mask-image: linear-gradient(90deg, transparent var(--dvF, 0px), #000 calc(var(--dvF, 0px) + 1px), #000 calc(100% - var(--dvF, 0px) - 1px), transparent calc(100% - var(--dvF, 0px)));
+}
+</style>
 </head><body>
 <title>Dayveil</title>
 <meta name="claude:search" content="Clickable phone prototype of Dayveil, a fantasy quest and habit tracker. Walk through onboarding, a painted journey map, dailies, habits with creatures and beasts, and the hero profile. Screens are hand-painted backgrounds with a calm interface on top, like a mobile app mockup.">
@@ -697,13 +757,58 @@ if (cur() === 'Intro') { clearTimeout(window.__qbIntro); if (!matchMedia('(prefe
     if (d.style.top === '0px' && d.style.height === '44px' && /9:41/.test(d.textContent)) d.dataset.dvStatus = '';
   });
   var phone = document.getElementById('phone'), sc = document.getElementById('scale');
+  // Dayveil site polish: runs once, before the screens are adapted to the window
+(function () {
+  var SC = document.getElementById('scale'); if (!SC) return;
+  function scr(n) { return document.querySelector('section.screen[data-name="' + n + '"]'); }
+  function byText(root, t, sel) { return root && [].find.call(root.querySelectorAll(sel || 'span, div, p'), function (e) { return !e.children.length && e.textContent.trim() === t; }); }
+  var CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  var REPEAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>';
+
+  // 1. choice cards: the last part of the meta line (duration or frequency) becomes a chip at the right on wide cards
+  [].forEach.call(SC.querySelectorAll('[data-choice="journey"] > [data-option], [data-choice="habit"] > [data-option]'), function (o) {
+    var l = o.querySelector('[data-ts="label"]'); if (!l || l.dataset.dvSplit) return;
+    var parts = l.textContent.split(' · '); if (parts.length < 2) return;
+    var last = parts.pop(); if (!/week|day|month|daily/i.test(last)) return;
+    l.dataset.dvSplit = '1'; l.textContent = parts.join(' · ');
+    var inl = document.createElement('span'); inl.className = 'dv-inl'; inl.textContent = ' · ' + last; l.appendChild(inl);
+    var row = document.createElement('span'); row.className = 'dv-mrow'; l.replaceWith(row); row.appendChild(l);
+    var chip = document.createElement('span'); chip.className = 'dv-chip'; chip.innerHTML = (/week|month/.test(last) && /quest/.test(parts.join()) ? CLOCK : REPEAT) + '<span></span>'; chip.lastChild.textContent = last;
+    row.appendChild(chip); if (row.parentElement) row.parentElement.classList.add('dv-cq');
+  });
+
+  // 2. "Today" summary: the bar matches the count, the mood chips share the row
+  var CS = scr('Chapter_Summary');
+  if (CS) {
+    var num = CS.querySelector('[data-ts="numberXL"]');
+    var syncBar = function () {
+      if (!num) return; var t = num.parentElement && num.parentElement.textContent.match(/^\s*(\d+)\s*of\s*(\d+)/); if (!t) return;
+      var track = num.parentElement.nextElementSibling, fill = track && track.firstElementChild; if (!fill) return;
+      var p = Math.max(0, Math.min(1, (+t[1]) / Math.max(1, +t[2]))); var w = (p * 100).toFixed(1) + '%';
+      if (fill.style.width !== w) fill.style.width = w;
+    };
+    syncBar(); if (num) new MutationObserver(syncBar).observe(num.parentElement, { subtree: true, childList: true, characterData: true });
+    var tired = byText(CS, 'Tired', 'span'); if (tired && tired.parentElement) tired.parentElement.classList.add('dv-even');
+  }
+
+  // 4. Paywall: show what the yearly plan saves (from the two prices on the screen)
+  var PW = scr('Paywall');
+  if (PW) {
+    var y = PW.querySelector('[data-option="Yearly"]'), m = PW.querySelector('[data-option="Monthly"]');
+    var price = function (o) { var t = o && o.textContent.match(/\$(\d+(?:\.\d+)?)/); return t ? +t[1] : 0; };
+    var py = price(y), pm = price(m), yl = byText(y, 'Yearly', 'span');
+    if (py && pm && yl && !y.querySelector('.dv-save')) { var save = Math.round((1 - py / (pm * 12)) * 100); if (save > 0) { var c = document.createElement('span'); c.className = 'dv-save'; c.textContent = 'Save ' + save + '%'; var wr = document.createElement('span'); yl.replaceWith(wr); wr.appendChild(yl); wr.appendChild(c); } }
+  }
+})();
+
   // responsive: the screen fills the window; content keeps its anchors (top, bottom, centre, right)
   var backdrop = document.createElement('div'); backdrop.className = 'dv-backdrop'; document.body.insertBefore(backdrop, document.body.firstChild);
   function adapt(sec) {
     if (!sec || sec.dataset.dvAd) return; var root = sec.firstElementChild; if (!root) return;
     sec.dataset.dvAd = '1'; var wasHidden = sec.hidden; sec.hidden = false;
-    var isHome = sec.dataset.name === 'Home';
+    var isHome = HOMES.test(sec.dataset.name);
     root.style.width = '390px'; root.style.height = '844px';
+    var tall = [].some.call(root.children, function (c) { return c.offsetTop + c.offsetHeight > 850; });   // scrolling screens keep their top anchors
     [].forEach.call(root.children, function (el) {
       var st = el.style, pos = getComputedStyle(el).position;
       if (pos !== 'absolute' && el.getAttribute('aria-hidden') !== 'true' && el.offsetWidth >= 340) { var c0 = getComputedStyle(el); st.paddingLeft = 'calc(' + c0.paddingLeft + ' + var(--dvP, 0px))'; st.paddingRight = 'calc(' + c0.paddingRight + ' + var(--dvP, 0px))'; st.boxSizing = 'border-box'; return; }
@@ -711,38 +816,48 @@ if (cur() === 'Intro') { clearTimeout(window.__qbIntro); if (!matchMedia('(prefe
       var set = function (v) { return v !== '' && v !== 'auto'; };
       var L = set(st.left), R = set(st.right), T = set(st.top), B = set(st.bottom);
       var l = el.offsetLeft, t = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
-      if (T && !B && t >= 560 && h < 284) { st.bottom = (844 - t - h) + 'px'; st.top = 'auto'; }
-      if (l <= 0 && w >= 389 && !el.querySelector('[data-placed]')) {               // full-width art stays; full-width bars keep their content in the column
-        if (el.getAttribute('aria-hidden') !== 'true') { var cs = getComputedStyle(el); st.paddingLeft = 'calc(' + cs.paddingLeft + ' + var(--dvP, 0px))'; st.paddingRight = 'calc(' + cs.paddingRight + ' + var(--dvP, 0px))'; st.boxSizing = 'border-box';
-          [].forEach.call(el.querySelectorAll('*'), function (c) { var cst = c.style; if (getComputedStyle(c).position !== 'absolute' || cst.inset || c.closest('[data-placed]') !== null && c.closest('[data-placed]') !== c) return;
-            var cl = cst.left !== '' && cst.left !== 'auto', cr = cst.right !== '' && cst.right !== 'auto';
-            if (cl && cr && cst.left === '0px' && cst.right === '0px') return;
-            if (cl) cst.left = 'calc(' + cst.left + ' + var(--dvP, 0px))'; if (cr) cst.right = 'calc(' + cst.right + ' + var(--dvP, 0px))'; }); }
+      if (!tall && T && !B && t >= 560 && h < 284) { st.bottom = (844 - t - h) + 'px'; st.top = 'auto'; }
+      if (l <= 0 && w >= 389) {
+        if (el.querySelector('[data-placed]')) { st.left = 'var(--dvP, 0px)'; st.right = 'auto'; st.width = '390px'; return; }   // the map layer keeps its width
+        if (el.getAttribute('aria-hidden') === 'true') { if (!el.classList.contains('qb-art') && t <= 0 && h < 420) el.classList.add('dv-fade'); return; }   // art stays full-bleed
+        var cs = getComputedStyle(el);
+        if (parseFloat(cs.borderTopLeftRadius) > 0 && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') { st.left = 'var(--dvP, 0px)'; st.right = 'var(--dvP, 0px)'; st.width = 'auto'; return; }   // sheets sit on the column
+        // bars (bottom nav): full-bleed background, content on the column; only children positioned against the bar move
+        st.paddingLeft = 'calc(' + cs.paddingLeft + ' + var(--dvB, 0px))'; st.paddingRight = 'calc(' + cs.paddingRight + ' + var(--dvB, 0px))'; st.boxSizing = 'border-box';
+        [].forEach.call(el.querySelectorAll('*'), function (c) { if (c.offsetParent !== el || getComputedStyle(c).position !== 'absolute') return; var cst = c.style;
+          var cl = cst.left !== '' && cst.left !== 'auto', cr = cst.right !== '' && cst.right !== 'auto';
+          if (cl && cr && cst.left === '0px' && cst.right === '0px') return;
+          if (cl) cst.left = 'calc(' + cst.left + ' + var(--dvB, 0px))'; if (cr) cst.right = 'calc(' + cst.right + ' + var(--dvB, 0px))'; });
         return;
       }
-      if (l <= 0 && w >= 389) { st.left = 'var(--dvP, 0px)'; st.right = 'auto'; st.width = '390px'; return; }  // the map layer keeps its width
       var P = ' + var(--dvP, 0px))';
-      if (L && R) { st.left = 'calc(' + st.left + P; st.right = 'calc(' + st.right + P; }
+      if (L && R && isHome) { st.left = 'calc(' + st.left + ' + var(--dvF, 0px))'; st.right = 'calc(' + st.right + ' + var(--dvF, 0px))'; }   // week strip and journey card span the painting
+      else if (L && R) { st.left = 'calc(' + st.left + P; st.right = 'calc(' + st.right + P; }
       else if (L) {
         if (!isHome && Math.abs(l + w / 2 - 195) < 8) st.left = 'calc(50% - ' + (w / 2) + 'px)';
         else if (l > 195) { st.right = 'calc(' + (390 - l - w) + 'px' + P; st.left = 'auto'; }
         else st.left = 'calc(' + st.left + P;
       } else if (R) st.right = 'calc(' + st.right + P;
     });
-    if (isHome) { var art = root.querySelector('.qb-art'); if (art) { art.style.backgroundSize = 'auto 100%'; } }
+    if (isHome) { var art = root.querySelector('.qb-art'); if (art) { art.style.backgroundSize = 'auto 100%'; art.style.backgroundPosition = '50% 0'; artRatio(art); } }
     root.style.width = '100%'; root.style.height = '100%'; root.style.background = 'transparent';
     sec.hidden = wasHidden;
   }
   function art(sec) { var a = sec && sec.querySelector('.qb-art'); return a ? [].filter.call(a.classList, function (c) { return c !== 'qb-art' && /^qb-/.test(c); })[0] : null; }
-  var curScreen = null;
+  var curScreen = null, HOMES = /^Home(_First)?$/;
+  var RATIO = 0.5605;
+  function artRatio(art) {
+    var m = getComputedStyle(art).backgroundImage.match(/url\("?(.*?)"?\)$/); if (!m) return;
+    var im = new Image(); im.onload = function () { if (im.naturalWidth && im.naturalHeight) { RATIO = im.naturalWidth / im.naturalHeight; appFit(); } }; im.src = m[1];
+  }
   function appFit() {
     var vv = window.visualViewport, w = vv ? vv.width : innerWidth, h = vv ? vv.height : innerHeight;
     var k = Math.min(w / 390, h / 844, 1.4), W = w / k, H = h / k;
-    var home = curScreen && curScreen.dataset.name === 'Home';
-    var P = home ? (W - 390) / 2 : Math.max(0, (W - 560) / 2);
+    var B = Math.max(0, (W - 560) / 2), P = B, F = B;
+    if (curScreen && HOMES.test(curScreen.dataset.name)) { P = (W - 390) / 2; F = (W - Math.min(W, Math.max(390, H * RATIO))) / 2; }   // map pins keep the phone column; strip and card span the painting
     document.documentElement.style.setProperty('--k', k.toFixed(4));
     phone.style.width = w + 'px'; phone.style.height = h + 'px';
-    sc.style.width = W + 'px'; sc.style.height = H + 'px'; sc.style.setProperty('--dvP', P + 'px');
+    sc.style.width = W + 'px'; sc.style.height = H + 'px'; sc.style.setProperty('--dvP', P + 'px'); sc.style.setProperty('--dvB', B + 'px'); sc.style.setProperty('--dvF', F + 'px');
   }
   var show2 = window.show;
   window.show = show = function (name, push) {
@@ -878,7 +993,13 @@ if (cur() === 'Intro') { clearTimeout(window.__qbIntro); if (!matchMedia('(prefe
     inp.type = type || 'text'; inp.placeholder = placeholder || ''; inp.autocomplete = 'off'; inp.setAttribute('aria-label', placeholder || 'Text');
     inp.setAttribute('style', 'all: unset; box-sizing: border-box; display: block; width: 100%; min-width: 0; font: ' + cs.font + '; color: #221E20; line-height: ' + cs.lineHeight + '; caret-color: #8E1A2A');
     inp.dataset.dvField = '';
-    span.replaceWith(inp); return inp;
+    // every field is a box: the span's own box, its parent's, or a new one
+    var boxed = function (e) { if (!e) return false; var c = getComputedStyle(e); return (parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none') || c.backgroundColor !== 'rgba(0, 0, 0, 0)'; };
+    var par = span.parentElement;
+    if (boxed(span)) { var box = document.createElement('span'); box.setAttribute('style', span.getAttribute('style') || ''); box.dataset.dvBox = ''; span.replaceWith(box); box.appendChild(inp); }
+    else if (par && par.children.length === 1 && boxed(par) && par.tagName !== 'LABEL') { par.dataset.dvBox = ''; span.replaceWith(inp); }
+    else { var nb = document.createElement('span'); nb.dataset.dvBox = ''; nb.style.marginTop = '4px'; span.replaceWith(nb); nb.appendChild(inp); }
+    return inp;
   }
   // a native picker laid invisibly over an element
   function picker(host, type, onChange) {
@@ -921,6 +1042,7 @@ if (cur() === 'Intro') { clearTimeout(window.__qbIntro); if (!matchMedia('(prefe
   var emberCard = (function () { var e = D.querySelector('[data-dv-sugg]'); while (e && e.parentElement && e.parentElement.parentElement !== D.firstElementChild) e = e.parentElement; return e && e.parentElement; })();
 
   var dayBoxes = $$(DN, '[role="checkbox"]');
+  dayBoxes.forEach(function (b) { b.dataset.dvDay = ''; });
   var DAYSTYLE = { on: dayBoxes[0].getAttribute('style'), off: dayBoxes[6].getAttribute('style') };
   var DN_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
@@ -1007,7 +1129,7 @@ if (cur() === 'Intro') { clearTimeout(window.__qbIntro); if (!matchMedia('(prefe
     var now = new Date();
     setText(startsText(D, /^\w{3}, \w+ \d+$/, '[data-ts="label"]') || D.querySelector('[data-ts="label"]'), fmt(now, { weekday: 'short', month: 'long', day: 'numeric' }));
     var badge = startsText(D, /day streak$|^Start a streak$/, '[data-ts="label"]'); var st = streak();
-    setText(badge, st ? st + '-day streak' : 'Start a streak');
+    if (badge) { var fire = badge.querySelector('img'); badge.textContent = st ? st + '-day streak' : 'Start a streak'; if (fire) badge.insertBefore(fire, badge.firstChild); }
     $$(dList, '[data-dv-row], [data-dv-empty]').forEach(function (r) { r.remove(); });  // the design's sample rows go on first render
     var list = S.dailies.filter(dueToday), done = 0;
     list.forEach(function (d) {
@@ -1044,8 +1166,12 @@ if (cur() === 'Intro') { clearTimeout(window.__qbIntro); if (!matchMedia('(prefe
       c.style.cursor = 'pointer';
       hCardsHost.insertBefore(c, anchor);
     });
-    if (!S.habits.length && hLabel) hLabel.textContent = 'Strength · no habits yet';
-    else if (hLabel) hLabel.textContent = 'Strength';
+    if (hLabel) { hLabel.textContent = 'Strength'; hLabel.style.display = S.habits.length ? '' : 'none'; }
+    var empty = hCardsHost.querySelector('.dv-empty');
+    if (!S.habits.length) {
+      if (!empty) { empty = document.createElement('div'); empty.className = 'dv-empty'; empty.innerHTML = '<span style="font-size:28px;line-height:1" aria-hidden="true">🥚</span><span><b>No habits yet</b>Start one small habit and Fern the fox cub hatches from it.</span>'; }
+      hCardsHost.insertBefore(empty, anchor);
+    } else if (empty) empty.remove();
   }
   function habitStreak(h) {
     var set = {}; h.marks.forEach(function (m) { set[m] = 1; });
@@ -1061,7 +1187,7 @@ if (cur() === 'Intro') { clearTimeout(window.__qbIntro); if (!matchMedia('(prefe
     setText(HB.querySelector('[data-f="path"]'), 'Strength · Lv ' + cr.L);
     var xpT = startsText(HB, /^\d+ \/ \d+$/, '[data-ts="label"]'); setText(xpT, cr.have + ' / ' + cr.need);
     setText(HB.querySelector('[data-f="streak"]'), habitStreak(h).label);
-    setText(HB.querySelector('[data-f="line"]'), h.name + ' · ' + h.cadence);
+    setText(HB.querySelector('[data-f="line"]'), /\b(day|days|week|daily)\b/i.test(h.name) ? h.name : h.name + ' · ' + h.cadence);
     var stages = ['Egg', 'Cub', 'Fox', 'Elder'].map(function (n) { var e = byText(HB, n, '[data-ts="bodyStrong"]'); return e && e.parentElement; });
     if (stages[0] && stages[1]) {
       if (!STAGE) STAGE = { on: stages[1].getAttribute('style'), off: stages[0].getAttribute('style') };
