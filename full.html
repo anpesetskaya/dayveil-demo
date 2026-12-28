@@ -47,6 +47,8 @@ html:not(.qb-app) .dv-backdrop { display: none }
 html.qb-app .screen div[data-dv-status] { visibility: hidden }
 html.qb-app .phone { -webkit-tap-highlight-color: transparent }
 html.qb-app #scale [tabindex="-1"]:focus { outline: none !important; box-shadow: none !important }
+/* selected cards: draw the 2px ring without changing the inner width, so text never re-wraps on select */
+#scale [data-option][aria-checked="true"] { border-width: 1px !important; outline: 1px solid #8E1A2A; outline-offset: -2px }
 </style>
 </head><body>
 <title>Dayveil Full</title>
